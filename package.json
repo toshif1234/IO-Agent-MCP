@@ -1,0 +1,19 @@
+{
+  "name": "sap-ewm-io-agent",
+  "version": "0.1.0",
+  "description": "MCP server exposing SAP EWM inventory optimization tools (stock overview, bin utilization, storage capacity, goods movement history, plus ABC/XYZ, reorder point, safety stock, slow-moving detection, demand forecast calculators).",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test tests/"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "dotenv": "^16.4.5",
+    "node-fetch": "^3.3.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

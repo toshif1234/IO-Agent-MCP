@@ -1,0 +1,111 @@
+{
+  "_meta": {
+    "odataVersion": "v2",
+    "host": "http://stela22.stellium.com:8001",
+    "confirmedDate": "2026-06-27",
+    "source": "Confirmed via live $metadata responses (Gateway). NOT derived from original CDS drafts.",
+    "note": "Architecture doc originally assumed OData V4 — actual exposure is OData V2 (path pattern /sap/opu/odata/sap/<service>/, not /sap/opu/odata4/.../$metadata). s4hClient.js must use V2 conventions (e.g. $filter syntax, no native batch via V4 JSON, sap-client param, etc)."
+  },
+  "services": {
+    "stockOverview": {
+      "technicalServiceName": "ZC_EWM_STOCK_OVERVIEW_CDS",
+      "metadataUrl": "http://stela22.stellium.com:8001/sap/opu/odata/sap/ZC_EWM_STOCK_OVERVIEW_CDS/$metadata",
+      "entitySet": "ZC_EWM_STOCK_OVERVIEW",
+      "entityType": "ZC_EWM_STOCK_OVERVIEW_CDS.ZC_EWM_STOCK_OVERVIEWType",
+      "keyFields": ["GuidParent", "GuidStock"],
+      "fields": {
+        "GuidParent":    { "type": "Edm.Guid",    "nullable": false, "label": "Parent" },
+        "GuidStock":     { "type": "Edm.Guid",    "nullable": false, "label": "GUID Stock" },
+        "Warehouse":     { "type": "Edm.String",  "maxLength": 4,  "label": "Warehouse Number" },
+        "MaterialId":    { "type": "Edm.Guid",    "label": "Product" },
+        "Batch":         { "type": "Edm.String",  "maxLength": 10, "label": "Batch" },
+        "StorageType":   { "type": "Edm.String",  "maxLength": 4,  "label": "Storage Type" },
+        "StorageBin":    { "type": "Edm.String",  "maxLength": 18, "label": "Storage Bin" },
+        "Quantity":      { "type": "Edm.Decimal", "precision": 31, "scale": 14, "label": "Available Quantity" },
+        "BaseUnit":      { "type": "Edm.String",  "maxLength": 3,  "label": "Base Unit of Measure", "semantics": "unit-of-measure" },
+        "StockCategory": { "type": "Edm.String",  "maxLength": 2,  "label": "Stock Type" },
+        "Owner":         { "type": "Edm.String",  "maxLength": 28, "label": "Owner" }
+      },
+      "navigationProperties": {
+        "to_StorageType": { "targetEntitySet": "xSCWMxT301", "multiplicity": "0..1" }
+      },
+      "knownGaps": [
+        "No timestamp field of any kind (no LastChangedTimestamp, no creation/change date) exists on this entity. The stock-aging tool from the original spec CANNOT be derived from this view and must be dropped/flagged unavailable, not approximated."
+      ]
+    },
+    "binUtilization": {
+      "technicalServiceName": "ZC_EWM_BIN_UTILIZATION_CDS",
+      "metadataUrl": "http://stela22.stellium.com:8001/sap/opu/odata/sap/ZC_EWM_BIN_UTILIZATION_CDS/$metadata",
+      "entitySet": "ZC_EWM_BIN_UTILIZATION",
+      "entityType": "ZC_EWM_BIN_UTILIZATION_CDS.ZC_EWM_BIN_UTILIZATIONType",
+      "keyFields": ["Warehouse", "StorageType", "StorageBin"],
+      "fields": {
+        "Warehouse":           { "type": "Edm.String",  "nullable": false, "maxLength": 4,  "label": "Warehouse Number" },
+        "StorageType":         { "type": "Edm.String",  "nullable": false, "maxLength": 4,  "label": "Storage Type" },
+        "StorageBin":          { "type": "Edm.String",  "nullable": false, "maxLength": 18, "label": "Storage Bin" },
+        "StorageSection":      { "type": "Edm.String",  "maxLength": 4,  "label": "Storage Section" },
+        "IsBlockedForStock":   { "type": "Edm.Boolean", "label": "Inventory Active", "quickinfo": "Storage Bin Blocked Because of Physical Inventory" },
+        "IsBlockedForOutbound":{ "type": "Edm.Boolean", "label": "Putaway Block", "quickinfo": "Block Indicator: For Putaways" },
+        "IsBlockedForInbound": { "type": "Edm.Boolean", "label": "Stock Removal Block", "quickinfo": "Block Indicator: For Stock Removals" },
+        "IsEmpty":             { "type": "Edm.String",  "maxLength": 1 },
+        "DistinctMaterials":   { "type": "Edm.Int32" }
+      },
+      "knownGaps": [
+        "IsBlockedForOutbound/IsBlockedForInbound naming is counter-intuitive vs SAP convention — quickinfo says IsBlockedForOutbound is actually 'Block Indicator: For Putaways' (inbound movement) and IsBlockedForInbound is 'Block Indicator: For Stock Removals' (outbound movement). Field names appear SWAPPED relative to their quickinfo descriptions. Tool wrapper must use the quickinfo semantics, not the field name, and should surface this explicitly in code comments to avoid silent logic errors."
+      ]
+    },
+    "storageTypeCapacity": {
+      "technicalServiceName": "ZC_EWM_STORAGE_CAPACITY_CDS",
+      "metadataUrl": "http://stela22.stellium.com:8001/sap/opu/odata/sap/ZC_EWM_STORAGE_CAPACITY_CDS/$metadata",
+      "entitySet": "ZC_EWM_STORAGE_CAPACITY",
+      "entityType": "ZC_EWM_STORAGE_CAPACITY_CDS.ZC_EWM_STORAGE_CAPACITYType",
+      "keyFields": ["Warehouse", "StorageType"],
+      "fields": {
+        "Warehouse":          { "type": "Edm.String",  "nullable": false, "maxLength": 4, "label": "Warehouse Number" },
+        "StorageType":        { "type": "Edm.String",  "nullable": false, "maxLength": 4, "label": "Storage Type" },
+        "StorageTypeName":    { "type": "Edm.String",  "maxLength": 40, "label": "Description" },
+        "TotalBins":          { "type": "Edm.Int32" },
+        "TotalMaxCapacity":   { "type": "Edm.Decimal", "precision": 15, "scale": 3 },
+        "TotalFreeCapacity":  { "type": "Edm.Decimal", "precision": 15, "scale": 3 },
+        "TotalMaxVolume":     { "type": "Edm.Decimal", "precision": 15, "scale": 3 },
+        "TotalUsedVolume":    { "type": "Edm.Decimal", "precision": 15, "scale": 3 },
+        "TotalMaxWeight":     { "type": "Edm.Decimal", "precision": 15, "scale": 3 },
+        "TotalUsedWeight":    { "type": "Edm.Decimal", "precision": 15, "scale": 3 }
+      },
+      "navigationProperties": {
+        "to_StorageType": { "targetEntitySet": "xSCWMxT301", "multiplicity": "0..1" }
+      },
+      "knownGaps": []
+    },
+    "goodsMovementHistory": {
+      "technicalServiceName": "ZC_EWM_GOODS_MOVEMENT_HIST_CDS",
+      "metadataUrl": "http://stela22.stellium.com:8001/sap/opu/odata/sap/ZC_EWM_GOODS_MOVEMENT_HIST_CDS/$metadata",
+      "entitySet": "ZC_EWM_GOODS_MOVEMENT_HIST",
+      "entityType": "ZC_EWM_GOODS_MOVEMENT_HIST_CDS.ZC_EWM_GOODS_MOVEMENT_HISTType",
+      "keyFields": ["Warehouse", "WarehouseTaskNumber", "WarehouseTaskItem"],
+      "fields": {
+        "Warehouse":            { "type": "Edm.String",  "nullable": false, "maxLength": 4,  "label": "Warehouse Number" },
+        "WarehouseTaskNumber":  { "type": "Edm.String",  "nullable": false, "maxLength": 12, "label": "Warehouse Task" },
+        "WarehouseTaskItem":    { "type": "Edm.String",  "nullable": false, "maxLength": 4,  "label": "WT Item" },
+        "ProcessType":          { "type": "Edm.String",  "maxLength": 4,  "label": "Whse Process Type" },
+        "MaterialId":           { "type": "Edm.Guid",    "label": "Product" },
+        "Batch":                { "type": "Edm.String",  "maxLength": 10, "label": "Batch" },
+        "SourceStorageType":    { "type": "Edm.String",  "maxLength": 4,  "label": "Source Storage Type" },
+        "SourceStorageBin":     { "type": "Edm.String",  "maxLength": 18, "label": "Source Storage Bin" },
+        "DestStorageType":      { "type": "Edm.String",  "maxLength": 4,  "label": "Dest. Storage Type" },
+        "DestStorageBin":       { "type": "Edm.String",  "maxLength": 18, "label": "Destination Bin" },
+        "PlannedQuantity":      { "type": "Edm.Decimal", "precision": 31, "scale": 14, "label": "Target Quantity Base" },
+        "ConfirmedQuantity":    { "type": "Edm.Decimal", "precision": 31, "scale": 14, "label": "Actual Quantity" },
+        "BaseUnit":             { "type": "Edm.String",  "maxLength": 3,  "label": "Base Unit of Measure", "semantics": "unit-of-measure" },
+        "CreatedBy":            { "type": "Edm.String",  "maxLength": 12, "label": "Created By" },
+        "CreatedAt":            { "type": "Edm.Decimal", "precision": 15, "scale": 0, "label": "Creation Time" },
+        "ConfirmedBy":          { "type": "Edm.String",  "maxLength": 12, "label": "Confirmed By" },
+        "ConfirmedAt":          { "type": "Edm.Decimal", "precision": 15, "scale": 0, "label": "Confirmation Time" }
+      },
+      "knownGaps": [
+        "UNRESOLVED: whether the underlying CDS view reads ORDIM_C (confirmed/historical warehouse tasks) or ORDIM_O (open/in-progress tasks) cannot be determined from $metadata — this is an artifact of the EDMX schema, which never exposes the source table of a CDS view, only its exposed fields. Must check the CDS view's DEFINE VIEW source directly (SE11/ADT) before treating this tool's output as confirmed history. If it is ORDIM_O, the tool name/description must be corrected to reflect 'in-progress' rather than 'history'.",
+        "CreatedAt/ConfirmedAt are Edm.Decimal, not Edm.DateTime — almost certainly SAP internal time representations (e.g. seconds since midnight, paired with a separate date field that ISN'T exposed here). There is no date field at all in this entity, only time-as-decimal. date_from/date_to filtering as specified in the original tool signature (get_goods_movement_history(material, warehouse, date_from, date_to)) is NOT POSSIBLE against this view as currently exposed — no date field exists to filter on. This must be flagged to the user; either the CDS view needs a date field added, or date filtering must be dropped from this tool's parameters."
+      ]
+    }
+  }
+}
